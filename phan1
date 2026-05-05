@@ -1,0 +1,28 @@
+PHẦN 1 – PHÂN TÍCH LỖI
+
+Mặc dù code đã kiểm tra bindingResult.hasErrors() và return lại
+“employee-form”, nhưng hệ thống vẫn trả về lỗi 400 Bad Request
+(MethodArgumentNotValidException).
+
+Nguyên nhân chính:
+
+Trong Spring MVC, BindingResult phải được đặt NGAY SAU tham số có
+annotation @Valid.
+
+Sai thứ tự hiện tại: @Valid EmployeeDto employee, Model model,
+BindingResult bindingResult
+
+Với thứ tự này, Spring không gắn lỗi validation vào BindingResult mà ném
+exception trực tiếp, dẫn đến lỗi 400 Bad Request và hiển thị trang
+trắng.
+
+Nguyên tắc đúng: @Valid Object + BindingResult phải liền kề nhau.
+
+Hậu quả của việc sai thứ tự: - Không bắt được lỗi validation bằng
+bindingResult.hasErrors() - Hệ thống ném
+MethodArgumentNotValidException - Người dùng thấy lỗi 400 và mất dữ liệu
+form
+
+Kết luận: Cần đặt BindingResult ngay sau object @Valid để Spring xử lý
+validation đúng cách và trả lại form kèm thông báo lỗi thay vì ném
+exception.
